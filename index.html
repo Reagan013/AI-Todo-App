@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+}
+
+select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.add-btn {
+    background: #28a745;
+    color: white;
+    padding: 12px 18px;
+}
+
+.add-btn:hover {
+    background: #218838;
+}
+
+.task-list {
+    list-style: none;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: #f8f9fa;
+    border-left: 6px solid #999;
+}
+
+.task-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.task.completed span {
+    text-decoration: line-through;
+    color: #888;
+}
+
+.priority-high {
+    border-left-color: #dc3545;
+}
+
+.priority-medium {
+    border-left-color: #ffc107;
+}
+
+.priority-low {
+    border-left-color: #28a745;
+}
+
+.priority-label {
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border-radius: 20px;
+    color: white;
+}
+
+.high {
+    background: #dc3545;
+}
+
+.medium {
+    background: #ffc107;
+    color: black;
+}
+
+.low {
+    background: #28a745;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+    padding: 8px 12px;
+}
+
+.delete-btn:hover {
+    background: #c82333;
+}
+
+.empty-message {
+    text-align: center;
+    color: #777;
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 To-Do List</h1>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter a task...">
+
+        <select id="prioritySelect">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+        </select>
+
+        <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList" class="task-list"></ul>
+
+    <p id="emptyMessage" class="empty-message">
+        No tasks added yet.
+    </p>
+</div>
+
+<script>
+const taskInput = document.getElementById("taskInput");
+const prioritySelect = document.getElementById("prioritySelect");
+const taskList = document.getElementById("taskList");
+const emptyMessage = document.getElementById("emptyMessage");
+
+function updateEmptyMessage() {
+    emptyMessage.style.display =
+        taskList.children.length === 0 ? "block" : "none";
+}
+
+function addTask() {
+    const taskText = taskInput.value.trim();
+    const priority = prioritySelect.value;
+
+    if (taskText === "") {
+        alert("Please enter a task.");
+        return;
+    }
+
+    const li = document.createElement("li");
+    li.classList.add("task", `priority-${priority}`);
+
+    let priorityClass = priority;
+    let priorityText =
+        priority.charAt(0).toUpperCase() + priority.slice(1);
+
+    li.innerHTML = `
+        <div class="task-content">
+            <input type="checkbox" class="complete-checkbox">
+            <span>${taskText}</span>
+            <span class="priority-label ${priorityClass}">
+                ${priorityText}
+            </span>
+        </div>
+
+        <button class="delete-btn">Delete</button>
+    `;
+
+    const checkbox = li.querySelector(".complete-checkbox");
+    checkbox.addEventListener("change", () => {
+        li.classList.toggle("completed");
+    });
+
+    const deleteBtn = li.querySelector(".delete-btn");
+    deleteBtn.addEventListener("click", () => {
+        li.remove();
+        updateEmptyMessage();
+    });
+
+    taskList.appendChild(li);
+
+    taskInput.value = "";
+    taskInput.focus();
+
+    updateEmptyMessage();
+}
+
+taskInput.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+        addTask();
+    }
+});
+
+updateEmptyMessage();
+</script>
+
+</body>
+</html>
